@@ -22,9 +22,26 @@ CREATE DATABASE DB_NAME;
 ```bash
 CREATE USER user_name WITH PASSWORD 'StockStrongPassword';
 
-GRANT ALL PRIVILEGES ON DATABASE stock_db TO stock_user;
+GRANT ALL PRIVILEGES ON DATABASE DB_NAME TO user_name;
 ```
 ### Connection strings
 ```bash
 DATABASE_URL=postgresql://user_name:StockStrongPassword@localhost:5432/DB_NAME
+```
+### Copy to container
+```bash
+docker cp db_dump/DB_NAME postgres_shared:/tmp/DB_NAME
+```
+### If error occurs while restoring, try to drop the database and create it again
+```bash
+$content = Get-Content db_dump\DB_NAME -Raw
+[System.IO.File]::WriteAllText(
+>>     ".\db_dump\UPDATED_DB_NAME",                                                                                                                                          
+>>     $content,                                                                                                                                                                    
+>>     [System.Text.UTF8Encoding]::new($false)                                                                                                                                      
+>> )
+```
+### Copy to container
+```bash
+docker cp db_dump\UPDATED_DB_NAME postgres_shared:/tmp/DB_NAME 
 ```
