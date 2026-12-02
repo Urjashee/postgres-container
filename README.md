@@ -41,7 +41,11 @@ $content = Get-Content db_dump\DB_NAME -Raw
 >>     [System.Text.UTF8Encoding]::new($false)                                                                                                                                      
 >> )
 ```
-### Copy to container
+### Copy to container if .sql
 ```bash
-docker cp db_dump\UPDATED_DB_NAME postgres_shared:/tmp/DB_NAME 
+docker exec -it postgres_shared psql -U postgres -d DB_NAME -f /tmp/DB_NAME.sql 
+```
+### Copy to container if not .sql
+```bash
+docker exec -it postgres_shared pg_restore -U postgres -d DB_NAME -f /tmp/DB_NAME.sql 
 ```
