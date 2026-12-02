@@ -21,6 +21,26 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis_shared
+    restart: unless-stopped
+    command: >
+      redis-server
+      --appendonly yes
+      --requirepass "${REDIS_PASSWORD}"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: pgadmin_shared
@@ -47,3 +67,6 @@ volumes:
 
   pgadmin_data:
     name: pgadmin_shared_data
+
+  redis_data:
+    name: redis_shared_data
