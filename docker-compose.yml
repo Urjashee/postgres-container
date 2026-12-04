@@ -70,3 +70,8 @@ volumes:
 
   redis_data:
     name: redis_shared_data
+
+networks:
+  stock-recommendation:
+    external: true
+    name: stock-recommendation_default

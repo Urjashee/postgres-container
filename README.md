@@ -49,3 +49,26 @@ docker exec -it postgres_shared psql -U postgres -d DB_NAME -f /tmp/DB_NAME.sql
 ```bash
 docker exec -it postgres_shared pg_restore -U postgres -d DB_NAME -f /tmp/DB_NAME.sql 
 ```
+### Server
+```bash
+docker exec -it postgres_shared \
+  psql -U postgres -d finance_agent -c "\dt"
+
+docker cp ~/finance_agent.dump postgres_shared:/tmp/finance_agent.dump
+docker exec -it postgres_shared \
+  pg_restore \
+  -U postgres \
+  -d finance_agent \
+  --verbose \
+  --exit-on-error \
+  /tmp/finance_agent.dump
+docker exec -it postgres_shared \
+  psql -U postgres -d finance_agent -c "\dt"
+docker exec -it postgres_shared \
+  psql -U postgres -c \
+  "SELECT datname, pg_size_pretty(pg_database_size(datname)) AS size FROM pg_database WHERE datname = 'finance_agent';"
+docker exec -it postgres_shared \
+  psql -U postgres -d finance_agent -c \
+  "SELECT schemaname, relname, n_live_tup FROM pg_stat_user_tables ORDER BY relname;"
+```
+
